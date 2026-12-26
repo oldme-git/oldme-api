@@ -8,5 +8,5 @@ type WordQuery struct {
 type WordInput struct {
 	Id      Id
 	Word    string `json:"word" v:"required|length:1,100"`
-	Explain string `json:"explain" v:"required|length:1,500"`
+	Explain string `json:"explain" v:"length:1,500"`
 }
