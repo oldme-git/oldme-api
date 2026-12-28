@@ -2,6 +2,7 @@ package word
 
 import (
 	"context"
+	"strings"
 
 	"github.com/gogf/gf/v2/util/grand"
 
@@ -14,6 +15,7 @@ import (
 
 // Cre 创建词汇
 func Cre(ctx context.Context, in *model.WordInput) (err error) {
+	in.Word = strings.TrimSpace(in.Word)
 	if err := check(ctx, 0, in.Word); err != nil {
 		return err
 	}
@@ -29,6 +31,7 @@ func Cre(ctx context.Context, in *model.WordInput) (err error) {
 
 // Upd 更新词汇
 func Upd(ctx context.Context, in *model.WordInput) (err error) {
+	in.Word = strings.TrimSpace(in.Word)
 	if err := check(ctx, in.Id, in.Word); err != nil {
 		return err
 	}
