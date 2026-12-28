@@ -14,6 +14,9 @@ import (
 
 // Cre 创建词汇
 func Cre(ctx context.Context, in *model.WordInput) (err error) {
+	if err := check(ctx, 0, in.Word); err != nil {
+		return err
+	}
 	_, err = dao.Word.Ctx(ctx).Data(do.Word{
 		Word:    in.Word,
 		Explain: in.Explain,
@@ -26,6 +29,9 @@ func Cre(ctx context.Context, in *model.WordInput) (err error) {
 
 // Upd 更新词汇
 func Upd(ctx context.Context, in *model.WordInput) (err error) {
+	if err := check(ctx, in.Id, in.Word); err != nil {
+		return err
+	}
 	_, err = dao.Word.Ctx(ctx).Data(do.Word{
 		Word:    in.Word,
 		Explain: in.Explain,
@@ -34,6 +40,22 @@ func Upd(ctx context.Context, in *model.WordInput) (err error) {
 		err = utility.Err.Sys(err)
 	}
 	return
+}
+
+// check 检查词汇是否唯一，id > 0 时排除自身
+func check(ctx context.Context, id model.Id, word string) error {
+	db := dao.Word.Ctx(ctx).Where("word", word)
+	if id > 0 {
+		db = db.WhereNot("id", id)
+	}
+	count, err := db.Count()
+	if err != nil {
+		return utility.Err.Sys(err)
+	}
+	if count > 0 {
+		return utility.Err.Skip(10701)
+	}
+	return nil
 }
 
 // Del 删除词汇
